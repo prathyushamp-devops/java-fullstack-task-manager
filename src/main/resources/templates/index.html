@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand"><span class="brand-icon">✓</span> TaskFlow</div>
+    <span class="top-note">Simple work, clearly organized</span>
+</header>
+
+<main class="container">
+    <section class="intro">
+        <div>
+            <p class="eyebrow">YOUR WORKSPACE</p>
+            <h1>Make today <span>count.</span></h1>
+            <p class="subheading">Keep track of the little things that move you forward.</p>
+        </div>
+        <div class="date-chip" th:text="${#temporals.format(#temporals.createToday(), 'EEEE, dd MMM yyyy')}">Today</div>
+    </section>
+
+    <section class="stats">
+        <div class="stat-card"><span class="stat-label">ALL TASKS</span><strong th:text="${total}">0</strong><small>Tasks in your list</small></div>
+        <div class="stat-card accent"><span class="stat-label">COMPLETED</span><strong th:text="${completed}">0</strong><small>Tasks finished</small></div>
+        <div class="stat-card"><span class="stat-label">REMAINING</span><strong th:text="${total - completed}">0</strong><small>Still to do</small></div>
+    </section>
+
+    <section class="panel add-panel">
+        <div class="section-heading"><div><p class="eyebrow">GET STARTED</p><h2>Add a task</h2></div></div>
+        <form th:action="@{/tasks}" th:object="${task}" method="post" class="task-form">
+            <div class="field title-field">
+                <label for="title">Task title</label>
+                <input id="title" type="text" th:field="*{title}" placeholder="What needs to get done?" required>
+                <small class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></small>
+            </div>
+            <div class="field description-field">
+                <label for="description">Description <span>(optional)</span></label>
+                <input id="description" type="text" th:field="*{description}" placeholder="Add a little detail...">
+            </div>
+            <button class="primary-btn" type="submit">＋ Add task</button>
+        </form>
+    </section>
+
+    <section class="tasks-section">
+        <div class="section-heading list-heading">
+            <div><p class="eyebrow">YOUR CHECKLIST</p><h2>Tasks</h2></div>
+            <span class="count-pill" th:text="${total} + ' total'">0 total</span>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(tasks)}">
+            <div class="empty-icon">✦</div><h3>Your list is clear</h3>
+            <p>Add your first task above and make a start.</p>
+        </div>
+        <div class="task-list" th:if="${!#lists.isEmpty(tasks)}">
+            <article class="task-row" th:each="item : ${tasks}" th:classappend="${item.completed} ? ' is-complete' : ''">
+                <form th:action="@{/tasks/{id}/toggle(id=${item.id})}" method="post">
+                    <button class="check-btn" type="submit" th:attr="aria-label=${item.completed} ? 'Mark as pending' : 'Mark as completed'" th:text="${item.completed} ? '✓' : ''"></button>
+                </form>
+                <div class="task-content">
+                    <h3 th:text="${item.title}">Task title</h3>
+                    <p th:if="${item.description != null and !item.description.isEmpty()}" th:text="${item.description}">Description</p>
+                    <small th:text="'Created ' + ${item.createdDate}">Created today</small>
+                </div>
+                <span class="status" th:text="${item.completed} ? 'Completed' : 'Pending'">Pending</span>
+                <form th:action="@{/tasks/{id}/delete(id=${item.id})}" method="post" onsubmit="return confirm('Delete this task?');">
+                    <button class="delete-btn" type="submit" aria-label="Delete task">×</button>
+                </form>
+            </article>
+        </div>
+    </section>
+    <footer>Built with Spring Boot · Thymeleaf · H2 Database</footer>
+</main>
+</body>
+</html>
